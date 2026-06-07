@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Love Game 💖</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    direction: rtl;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+    color: white;
+}
+
+/* canvas hearts */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* card */
+.card {
+    position: relative;
+    z-index: 1;
+    width: 70%;
+    margin: 70px auto;
+    padding: 25px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: pop 0.5s ease;
+}
+
+input, textarea {
+    width: 80%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 15px;
+    border: none;
+    outline: none;
+    text-align: center;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(45deg,#ff4d6d,#ff758f);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+    box-shadow: 0 0 10px rgba(255,77,109,0.4);
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.hidden { display:none; }
+
+@keyframes pop {
+    from {transform: scale(0.9); opacity:0;}
+    to {transform: scale(1); opacity:1;}
+}
+
+/* final text animation */
+#finalMsg{
+    line-height: 1.8;
+    font-size: 18px;
+    animation: fadeUp 0.8s ease;
+}
+
+@keyframes fadeUp{
+    from{
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to{
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- LOGIN -->
+<div id="login" class="card">
+    <h2>💖 Enter PassCode</h2>
+    <input id="password" placeholder="password">
+    <button onclick="checkPass()">دخول</button>
+    <p id="error" style="color:white;"></p>
+</div>
+
+<!-- NAME -->
+<div id="nameBox" class="card hidden">
+    <h2>💗 اسمك الجميل</h2>
+    <input id="nameInput" placeholder="اكتب اسمك">
+    <button onclick="start()">ابدأ</button>
+</div>
+
+<!-- LEVEL 1 -->
+<div id="l1" class="card hidden">
+    <h3 id="t1"></h3>
+    <input id="q1_1">
+    <input id="q1_2">
+    <input id="q1_3">
+    <input id="q1_4">
+    <button onclick="next1()">التالي 💕</button>
+</div>
+
+<!-- LEVEL 2 -->
+<div id="l2" class="card hidden">
+    <h3 id="t2"></h3>
+    <input id="q2_1">
+    <input id="q2_2">
+    <button onclick="next2()">التالي 💞</button>
+</div>
+
+<!-- LEVEL 3 -->
+<div id="l3" class="card hidden">
+    <h3 id="t3"></h3>
+    <textarea id="q3_1" maxlength="80"></textarea>
+    <button onclick="finish()">إنهاء 💖</button>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="card hidden">
+    <h2 id="finalMsg"></h2>
+</div>
+
+<script>
+
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbw0bstHIBBNm9VcwYCNwvySTRKJgDpQzv2DLoLlnwwabMvagLvzfGzJbhMAdjA78ooW/exec";
+
+let nameUser = "";
+
+/* PASSWORD */
+function checkPass(){
+    let pass = document.getElementById("password").value.trim();
+
+    const ok = ["1\\1\\2010","1/1/2010","1-1-2010"];
+
+    if(ok.includes(pass)){
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("nameBox").classList.remove("hidden");
+    } else {
+        document.getElementById("error").innerText = "غلط 💔 جرّب تاني";
+    }
+}
+
+/* HEART BACKGROUND */
+const c = document.getElementById("bg");
+const ctx = c.getContext("2d");
+
+c.width = window.innerWidth;
+c.height = window.innerHeight;
+
+function Heart(x,y,s){
+    this.x=x; this.y=y; this.s=s;
+    this.vy = Math.random()*1 + 0.5;
+}
+
+let hearts = Array.from({length: 60}, () =>
+    new Heart(
+        Math.random()*c.width,
+        Math.random()*c.height,
+        Math.random()*20 + 10
+    )
+);
+
+function drawHeart(x,y,size){
+    ctx.fillStyle = "rgba(255,0,80,0.7)";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x, y - size/2, x - size, y - size/2, x - size, y);
+    ctx.bezierCurveTo(x - size, y + size/2, x, y + size, x, y + size*1.2);
+    ctx.bezierCurveTo(x, y + size, x + size, y + size/2, x + size, y);
+    ctx.bezierCurveTo(x + size, y - size/2, x, y - size/2, x, y);
+    ctx.fill();
+}
+
+function animate(){
+    ctx.clearRect(0,0,c.width,c.height);
+
+    hearts.forEach(h=>{
+        drawHeart(h.x,h.y,h.s);
+
+        h.y -= h.vy;
+        if(h.y < -50){
+            h.y = c.height + 50;
+            h.x = Math.random()*c.width;
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* GAME FLOW */
+function start(){
+    nameUser = document.getElementById("nameInput").value || "💖";
+
+    document.getElementById("nameBox").classList.add("hidden");
+    document.getElementById("l1").classList.remove("hidden");
+
+    document.getElementById("t1").innerText =
+        "💭 قول أول 4 حاجات بتقولها دايمًا";
+}
+
+function next1(){
+    document.getElementById("l1").classList.add("hidden");
+    document.getElementById("l2").classList.remove("hidden");
+
+    document.getElementById("t2").innerText =
+        `${nameUser} 💕 اي اكتر حاجة بتفرحك في يومك؟`;
+}
+
+function next2(){
+    document.getElementById("l2").classList.add("hidden");
+    document.getElementById("l3").classList.remove("hidden");
+
+    document.getElementById("t3").innerText =
+        `اكتبي حاجة نفسك تعبري عنها 💖 ${nameUser}`;
+}
+
+/* FINAL + SEND TO SHEET */
+function finish(){
+    document.getElementById("l3").classList.add("hidden");
+    document.getElementById("final").classList.remove("hidden");
+
+    let q1 = Array.from(document.querySelectorAll("#l1 input")).map(i => i.value).join(" | ");
+    let q2 = Array.from(document.querySelectorAll("#l2 input")).map(i => i.value).join(" | ");
+    let q3 = document.getElementById("q3_1").value;
+
+    fetch(SHEET_URL, {
+        method: "POST",
+        body: JSON.stringify({
+            name: nameUser,
+            q1: q1,
+            q2: q2,
+            q3: q3,
+            q4: ""
+        })
+    });
+
+    document.getElementById("finalMsg").innerHTML =
+        `💖😂 بصراحة أنا مبسوط إنك وصلتي للنهاية 💖✨<br><br>
+
+        😄 اللعبة دي معمولالك عشان تضحكي وتتبسطي 💕<br>
+        💫 من غير ضغط… ومن غير أي حاجة تقيلة<br><br>
+
+        💖 أنا دايمًا عايز أشوفك مبسوطة ورايقة 😌<br><br>
+
+        😍 وجودك بيغير مود أي حاجة حواليا 💕<br><br>
+
+        ✨ فخليكي دايمًا زي ما انتي 💫😂<br><br>
+
+        🎮 ولو اللعبة عجبتك، يبقى أنا كدا نجحت في أهم ليفل 💖`;
+}
+
+</script>
+
+</body>
+</html>
